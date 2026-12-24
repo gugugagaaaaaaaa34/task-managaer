@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Focus · MyTask{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">FOCUS TIMER</p><h1>Pomodoro</h1></div><div class="progress-card"><strong>{{total}} min</strong><span>total focus time</span></div></header>
+<section class="timer-panel">
+    <div class="timer-tabs"><button data-minutes="25" class="active">Work 25</button><button data-minutes="5">Break 5</button><button data-minutes="15">Long break 15</button></div>
+    <label for="custom-minutes">Custom duration (minutes)</label><input id="custom-minutes" type="number" min="1" max="180" value="25">
+    <div id="timer">25:00</div>
+    <select id="focus-task"><option value="">General focus</option>{% for task in tasks %}<option value="{{task['id']}}">{{task['title']}}</option>{% endfor %}</select>
+    <div class="timer-actions"><button id="start-timer">Start</button><button id="pause-timer">Pause</button><button id="reset-timer">Reset</button></div>
+    <form id="focus-form" action="{{url_for('pomodoro_session')}}" method="POST"><input type="hidden" name="minutes" id="focus-minutes"><input type="hidden" name="task_id" id="focus-task-id"></form>
+</section>
+{% endblock %}

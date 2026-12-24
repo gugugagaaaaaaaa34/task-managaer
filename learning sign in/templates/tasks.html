@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Tasks · MyTask{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">TASK CENTER</p><h1>Your tasks</h1></div><button class="primary-link" onclick="document.getElementById('quick-add').showModal()">+ Quick Add</button></header>
+<form class="filters" method="GET">
+    <input id="instant-search" type="search" name="q" value="{{ search }}" placeholder="Search tasks instantly…">
+    <select name="status"><option value="all">All statuses</option>{% for value in ['pending','done','failed'] %}<option value="{{ value }}" {% if status==value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}</select>
+    <select name="category"><option value="all">All categories</option>{% for value in ['School','Personal','Work','Projects'] %}<option value="{{ value }}" {% if category==value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+    <select name="priority"><option value="all">All priorities</option>{% for value in ['Low','Medium','High','Urgent'] %}<option value="{{ value }}" {% if priority==value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+    <select name="sort"><option value="new" {% if sort=='new' %}selected{% endif %}>Newest</option><option value="old" {% if sort=='old' %}selected{% endif %}>Oldest</option><option value="priority" {% if sort=='priority' %}selected{% endif %}>Priority</option><option value="due" {% if sort=='due' %}selected{% endif %}>Due date</option></select>
+    <button>Apply</button>
+</form>
+<form action="{{ url_for('bulk_tasks') }}" method="POST">
+    <div class="bulk-bar"><select name="bulk_action"><option value="done">Mark done</option><option value="delete">Delete</option></select><button>Apply to selected</button></div>
+    <section class="task-grid">
+    {% for task in tasks %}
+        <article class="task-card priority-{{ task['priority']|lower }} status-{{ task['status'] }}" data-search="{{ (task['title']+' '+task['description']+' '+task['tags'])|lower }}">
+            <div class="task-top"><input type="checkbox" name="task_ids" value="{{ task['id'] }}"><span class="pill">{{ task['priority'] }}</span><span class="pill">{{ task['category'] }}</span></div>
+            <h2>{{ task['title'] }}</h2>
+            {% if task['description'] %}<p>{{ task['description'] }}</p>{% endif %}
+            {% if task['tags'] %}<div class="tags">{% for tag in task['tags'].split(',') %}<span>#{{ tag.strip() }}</span>{% endfor %}</div>{% endif %}
+            {% if task['due_date'] %}<div class="due">Due {{ task['due_date'] }}{% if task['due_date'] < now and task['status']!='done' %} · Overdue{% endif %}</div>{% endif %}
+            <div class="progress"><i style="width:{{ task['progress'] }}%"></i></div><small>{{ task['progress'] }}% complete</small>
+            <div class="task-controls">
+                <form action="{{ url_for('task_action',task_id=task['id'],action='done') }}" method="POST"><button>Done</button></form>
+                <form action="{{ url_for('task_action',task_id=task['id'],action='pending') }}" method="POST"><button>Pending</button></form>
+                <form action="{{ url_for('task_action',task_id=task['id'],action='failed') }}" method="POST"><button>Failed</button></form>
+                <form action="{{ url_for('task_action',task_id=task['id'],action='delete') }}" method="POST"><button>Delete</button></form>
+            </div>
+            <details><summary>Edit & notes</summary>
+                <form action="{{ url_for('edit_task',task_id=task['id']) }}" method="POST">
+                    <input name="title" value="{{ task['title'] }}" required>
+                    <textarea name="description" placeholder="Description">{{ task['description'] }}</textarea>
+                    <select name="priority">{% for p in ['Low','Medium','High','Urgent'] %}<option {% if task['priority']==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+                    <input name="category" value="{{ task['category'] }}" list="categories" placeholder="Custom category">
+                    <input name="tags" value="{{ task['tags'] }}" placeholder="tags, comma separated">
+                    <input type="date" name="due_date" value="{{ task['due_date'] or '' }}">
+                    <select name="recurrence">{% for r in ['none','daily','weekly','monthly'] %}<option value="{{r}}" {% if task['recurrence']==r %}selected{% endif %}>{{r|title}}</option>{% endfor %}</select>
+                    <input type="range" name="progress" min="0" max="100" value="{{ task['progress'] }}">
+                    <button>Save changes</button>
+                </form>
+            </details>
+            <details><summary>Subtasks & attachments</summary>
+                <form action="{{ url_for('add_subtask',task_id=task['id']) }}" method="POST"><input name="title" placeholder="Add subtask" required><button>Add</button></form>
+                {% for subtask in subtasks if subtask['task_id']==task['id'] %}
+                    <form class="subtask" action="{{ url_for('toggle_subtask',subtask_id=subtask['id']) }}" method="POST"><button>{{ '✓' if subtask['completed'] else '○' }}</button><span>{{ subtask['title'] }}</span></form>
+                {% endfor %}
+                <form action="{{ url_for('upload_attachment',task_id=task['id']) }}" method="POST" enctype="multipart/form-data"><input type="file" name="file" required><button>Upload</button></form>
+                {% for attachment in attachments if attachment['task_id']==task['id'] %}
+                    <a href="{{ url_for('uploaded_file',filename=attachment['stored_name']) }}">{{ attachment['filename'] }}</a>
+                {% endfor %}
+            </details>
+        </article>
+    {% else %}<div class="empty">No tasks match your filters.</div>{% endfor %}
+    </section>
+</form>
+<datalist id="categories">{% for c in ['School','Personal','Work','Projects'] %}<option value="{{c}}">{% endfor %}</datalist>
+<dialog id="quick-add"><form method="POST" action="{{ url_for('tasks') }}"><h2>Quick Add</h2><input name="title" placeholder="Task title" required><textarea name="description" placeholder="Description"></textarea><select name="priority">{% for p in ['Low','Medium','High','Urgent'] %}<option>{{p}}</option>{% endfor %}</select><input name="category" list="categories" value="Personal" placeholder="Custom category"><input name="tags" placeholder="tags, comma separated"><input type="date" name="due_date"><select name="recurrence"><option value="none">No repeat</option><option>daily</option><option>weekly</option><option>monthly</option></select><button>Create task</button><button type="button" onclick="this.closest('dialog').close()">Cancel</button></form></dialog>
+{% endblock %}

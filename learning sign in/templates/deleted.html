@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Recently Deleted · MyTask{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">RECOVERY</p><h1>Recently deleted</h1></div></header>
+<section class="task-grid">{% for task in tasks %}<article class="task-card"><h2>{{task['title']}}</h2><p>Deleted {{task['deleted_at']}}</p><form action="{{url_for('task_action',task_id=task['id'],action='restore')}}" method="POST"><button>Restore task</button></form></article>{% else %}<div class="empty">Nothing in the recycle bin.</div>{% endfor %}</section>
+{% endblock %}
