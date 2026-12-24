@@ -1,8 +1,0 @@
-{% extends "base.html" %}
-{% block title %}Streaks · MyTask{% endblock %}
-{% block content %}
-<header class="page-header"><div><p class="eyebrow">CONSISTENCY</p><h1>Your productivity streak</h1></div></header>
-<section class="metrics"><article><span>Current streak</span><strong>{{current}} days</strong></article><article><span>Longest streak</span><strong>{{longest}} days</strong></article></section>
-<section class="panel"><h2>Achievement milestones</h2><div class="milestones">{% for milestone in milestones %}<div class="{% if longest>=milestone %}earned{% endif %}"><b>{{milestone}}</b><span>day milestone</span></div>{% endfor %}</div></section>
-<section class="panel"><h2>Productive days</h2><div class="streak-calendar">{% for day in days %}<span title="{{day}}">{{day[-2:]}}</span>{% endfor %}</div></section>
-{% endblock %}
