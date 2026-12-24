@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · MyTask{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><p class="eyebrow">PRODUCTIVITY OVERVIEW</p><h1>Good day, {{ session['username'] }}.</h1></div>
+    <a class="primary-link" href="{{ url_for('tasks') }}">+ Quick Add</a>
+</header>
+<section class="metrics">
+    <article><span>Total tasks</span><strong>{{ total }}</strong></article>
+    <article><span>Completed</span><strong>{{ done }}</strong></article>
+    <article><span>Pending</span><strong>{{ pending }}</strong></article>
+    <article class="danger"><span>Overdue</span><strong>{{ overdue }}</strong></article>
+</section>
+<section class="metrics goal-metrics">
+    <article><span>Weekly completions</span><strong>{{ weekly }}</strong></article>
+    <article><span>Monthly completions</span><strong>{{ monthly }}</strong></article>
+    <article><span>Daily goal</span><strong>{{ done }}/3</strong></article>
+    <article><span>Weekly goal</span><strong>{{ weekly }}/15</strong></article>
+</section>
+<section class="grid-two">
+    <article class="panel"><div class="panel-title"><h2>Completion</h2><strong>{{ completion }}%</strong></div><canvas id="completionChart" height="180"></canvas></article>
+    <article class="panel"><div class="panel-title"><h2>Focus time</h2><strong>{{ focus }} min</strong></div><div class="focus-ring" style="--value:{{ completion }}"><span>{{ completion }}%</span></div></article>
+</section>
+<section class="grid-two">
+    <article class="panel"><h2>Upcoming deadlines</h2>{% for task in upcoming %}<div class="row"><span>{{ task['title'] }}</span><b>{{ task['due_date'] }}</b></div>{% else %}<p class="muted">No upcoming deadlines.</p>{% endfor %}</article>
+    <article class="panel"><h2>Recent activity</h2>{% for item in activity %}<div class="row"><span>{{ item['message'] }}</span><small>{{ item['created_at']|string|truncate(16, true, '') }}</small></div>{% else %}<p class="muted">Your activity will appear here.</p>{% endfor %}</article>
+</section>
+{% if reminders %}<section class="panel"><h2>In-app reminders</h2>{% for reminder in reminders %}<form class="row" action="{{ url_for('read_reminder', reminder_id=reminder['id']) }}" method="POST"><span>{{ reminder['message'] }} · {{ reminder['remind_at'] }}</span><button class="small-button">Mark read</button></form>{% endfor %}</section>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>new Chart(document.getElementById('completionChart'),{type:'doughnut',data:{labels:['Completed','Pending'],datasets:[{data:[{{done}},{{pending}}],backgroundColor:['#34d399','#8b5cf6'],borderWidth:0}]},options:{plugins:{legend:{labels:{color:'#94a3b8'}}},cutout:'72%'}});</script>{% endblock %}

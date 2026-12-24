@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Calendar · MyTask{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">SCHEDULE</p><h1>{{ current.strftime('%B %Y') }}</h1></div><div><a class="small-button" href="{{ url_for('calendar',month=previous.strftime('%Y-%m-%d')) }}">← Previous</a><a class="small-button" href="{{ url_for('calendar',month=following.strftime('%Y-%m-%d')) }}">Next →</a></div></header>
+<section class="calendar">
+{% for day in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<b>{{day}}</b>{% endfor %}
+{% for week in weeks %}{% for day,tasks in week %}<article class="{% if day.month!=current.month %}muted-day{% endif %} {% if day==today %}today{% endif %}"><span>{{day.day}}</span>{% for task in tasks %}<a href="{{url_for('tasks')}}?q={{task['title']}}" class="{% if task['due_date']<today and task['status']!='done' %}overdue{% endif %}">{{task['title']}}</a>{% endfor %}</article>{% endfor %}{% endfor %}
+</section>
+{% endblock %}

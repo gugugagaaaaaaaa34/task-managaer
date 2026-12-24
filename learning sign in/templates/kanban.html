@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Kanban · MyTask{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">VISUAL WORKFLOW</p><h1>Kanban board</h1></div></header>
+<section class="kanban">
+{% for key,label in [('todo','To Do'),('in_progress','In Progress'),('completed','Completed')] %}
+<article class="kanban-column" data-status="{{key}}"><h2>{{label}} <span>{{columns[key]|length}}</span></h2>
+{% for task in columns[key] %}<div class="kanban-card" draggable="true" data-id="{{task['id']}}"><b>{{task['title']}}</b><small>{{task['priority']}} · {{task['category']}}</small>{% if task['due_date'] %}<small>Due {{task['due_date']}}</small>{% endif %}</div>{% endfor %}
+</article>{% endfor %}
+</section>
+{% endblock %}
